@@ -1,0 +1,172 @@
+{
+  "input": "disclose.io",
+  "assetType": "domain",
+  "status": "complete",
+  "attribution": {
+    "confidence": "medium",
+    "organization": "disclose.io"
+  },
+  "contacts": [
+    {
+      "type": "security_txt",
+      "value": "security@disclose.io",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt)",
+      "verified": true,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "first_party",
+      "authoritative": true
+    },
+    {
+      "type": "security_txt",
+      "value": "https://disclose.io/security/#report",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt)",
+      "verified": true,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "first_party",
+      "authoritative": true
+    },
+    {
+      "type": "security_txt",
+      "value": "https://disclose.disclosebot.io/brief/fa08cb",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt)",
+      "verified": true,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "first_party",
+      "authoritative": true
+    },
+    {
+      "type": "dns_security_txt",
+      "value": "security@disclose.io",
+      "confidence": "high",
+      "source": "dns-security-txt",
+      "label": "Security Contact (DNS TXT)",
+      "verified": true,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "first_party",
+      "authoritative": true
+    },
+    {
+      "type": "email",
+      "value": "security@disclose.io",
+      "confidence": "high",
+      "source": "security-page-probe",
+      "label": "Mailto from page (disclose.io)",
+      "verified": true,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "first_party"
+    },
+    {
+      "type": "security_txt",
+      "value": "https://disclose.io/security/",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt on dnssecuritytxt.org)",
+      "verified": true,
+      "entity": "dnssecuritytxt.org",
+      "relation": "historical",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "vdp",
+      "value": "https://github.com/disclose/dnssecuritytxt/security/policy",
+      "purpose": "instructions",
+      "confidence": "high",
+      "source": "github-security-md",
+      "label": "Repository Security Policy (SECURITY.md)",
+      "verified": true,
+      "entity": "disclose/dnssecuritytxt",
+      "relation": "historical",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "vdp",
+      "value": "https://dnssecuritytxt.org",
+      "confidence": "high",
+      "source": "security-page-probe",
+      "label": "Vulnerability Disclosure Policy (dnssecuritytxt.org)",
+      "verified": true,
+      "entity": "dnssecuritytxt.org",
+      "relation": "historical",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "email",
+      "value": "security@example.com",
+      "confidence": "medium",
+      "source": "security-page-probe",
+      "label": "Decoded email on dnssecuritytxt.org",
+      "verified": true,
+      "entity": "dnssecuritytxt.org",
+      "relation": "historical",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "convention",
+      "value": "security@disclose.io",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: security@ (unverified)",
+      "verified": false,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "cert",
+      "value": "https://www.kb.cert.org/vuls/report/",
+      "confidence": "low",
+      "source": "cert",
+      "label": "CERT/CC (Global Coordinator; may redirect)",
+      "verified": true,
+      "entity": "CERT/CC (Global Coordinator; may redirect)",
+      "relation": "coordinator",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "convention",
+      "value": "abuse@disclose.io",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: abuse@ (unverified)",
+      "verified": false,
+      "entity": "disclose.io",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "email",
+      "value": "hello@disclose.io",
+      "purpose": "reference",
+      "confidence": "medium",
+      "source": "github-profile",
+      "label": "GitHub Profile: disclose.io",
+      "verified": true,
+      "entity": "GitHub",
+      "relation": "historical",
+      "routeClass": "related_party"
+    }
+  ],
+  "routeSummary": {
+    "recommendedContactIndex": 0,
+    "routeClass": "first_party",
+    "headline": "First-party reporting route found",
+    "strongLead": false,
+    "firstPartyFound": true,
+    "ownerRouteFound": true,
+    "coordinatorAvailable": true
+  },
+  "details": {
+    "ownerContactFound": true
+  }
+}

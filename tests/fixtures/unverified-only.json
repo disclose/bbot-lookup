@@ -1,0 +1,55 @@
+{
+  "input": "thisdomaindoesnotexist-zz9.com",
+  "assetType": "domain",
+  "status": "partial",
+  "attribution": {
+    "confidence": "medium"
+  },
+  "contacts": [
+    {
+      "type": "convention",
+      "value": "security@thisdomaindoesnotexist-zz9.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: security@ (unverified)",
+      "verified": false,
+      "entity": "thisdomaindoesnotexist-zz9.com",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "cert",
+      "value": "https://www.kb.cert.org/vuls/report/",
+      "confidence": "low",
+      "source": "cert",
+      "label": "CERT/CC (Global Coordinator; may redirect)",
+      "verified": true,
+      "entity": "CERT/CC (Global Coordinator; may redirect)",
+      "relation": "coordinator",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "convention",
+      "value": "abuse@thisdomaindoesnotexist-zz9.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: abuse@ (unverified)",
+      "verified": false,
+      "entity": "thisdomaindoesnotexist-zz9.com",
+      "relation": "self",
+      "routeClass": "inferred"
+    }
+  ],
+  "routeSummary": {
+    "recommendedContactIndex": 0,
+    "routeClass": "inferred",
+    "headline": "Unverified reporting lead available",
+    "strongLead": false,
+    "firstPartyFound": false,
+    "ownerRouteFound": false,
+    "coordinatorAvailable": true
+  },
+  "details": {
+    "ownerContactFound": false
+  }
+}

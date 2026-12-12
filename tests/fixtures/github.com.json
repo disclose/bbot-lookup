@@ -1,0 +1,189 @@
+{
+  "input": "github.com",
+  "assetType": "domain",
+  "status": "complete",
+  "attribution": {
+    "confidence": "high",
+    "organization": "GitHub",
+    "parentCompany": "Microsoft"
+  },
+  "contacts": [
+    {
+      "type": "bug_bounty",
+      "value": "https://hackerone.com/github",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Disclosure Program (via security.txt)",
+      "verified": true,
+      "entity": "GitHub",
+      "relation": "self",
+      "deliveryAgent": "HackerOne",
+      "routeClass": "authorized_agent",
+      "authoritative": true
+    },
+    {
+      "type": "psirt",
+      "value": "security@github.com",
+      "purpose": "intake",
+      "confidence": "high",
+      "source": "first-psirt",
+      "label": "GitHub Email",
+      "verified": true,
+      "entity": "GitHub",
+      "relation": "host",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "convention",
+      "value": "security@github.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: security@ (unverified)",
+      "verified": false,
+      "entity": "GitHub",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "cert",
+      "value": "https://www.kb.cert.org/vuls/report/",
+      "confidence": "low",
+      "source": "cert",
+      "label": "CERT/CC (Global Coordinator; may redirect)",
+      "verified": true,
+      "entity": "CERT/CC (Global Coordinator; may redirect)",
+      "relation": "coordinator",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "cna",
+      "value": "security-advisories@github.com",
+      "confidence": "medium",
+      "source": "cna-roster",
+      "label": "CVE allocation - GitHub, Inc. · scope: CVEs requested by code owners using the GitHub Security Advisories feature and vulnerabilities affecting open source projects discovered by security researchers at GitHub or Mic…",
+      "verified": false,
+      "entity": "GitHub, Inc. (CNA)",
+      "relation": "disclosure_agent",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "convention",
+      "value": "abuse@github.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: abuse@ (unverified)",
+      "verified": false,
+      "entity": "GitHub",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "security_txt",
+      "value": "https://msrc.microsoft.com/report/vulnerability/new",
+      "purpose": "reference",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt on microsoft.com)",
+      "verified": true,
+      "entity": "Microsoft",
+      "relation": "parent",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "bug_bounty",
+      "value": "https://www.microsoft.com/en-us/msrc/bounty-online-services",
+      "purpose": "reference",
+      "confidence": "high",
+      "source": "bounty-platforms",
+      "label": "Microsoft Online Services",
+      "verified": true,
+      "entity": "Microsoft Online Services",
+      "relation": "parent",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "psirt",
+      "value": "https://www.first.org/members/teams/microsoft_security_psirt",
+      "purpose": "reference",
+      "confidence": "high",
+      "source": "first-psirt",
+      "label": "Microsoft Corporation (FIRST directory)",
+      "verified": true,
+      "entity": "Microsoft",
+      "relation": "parent",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "psirt",
+      "value": "msft-security-first@microsoft.com",
+      "purpose": "reference",
+      "confidence": "high",
+      "source": "first-psirt",
+      "label": "Microsoft Corporation Email",
+      "verified": true,
+      "entity": "Microsoft",
+      "relation": "parent",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "psirt",
+      "value": "https://www.first.org/members/teams/github",
+      "purpose": "reference",
+      "confidence": "high",
+      "source": "first-psirt",
+      "label": "GitHub (FIRST directory)",
+      "verified": true,
+      "entity": "GitHub",
+      "relation": "host",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "bug_bounty",
+      "value": "https://www.microsoft.com/en-us/msrc/bounty-safe-harbor",
+      "purpose": "reference",
+      "confidence": "low",
+      "source": "diodb",
+      "label": "Microsoft (Bounty)",
+      "verified": false,
+      "entity": "Microsoft",
+      "relation": "parent",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "cna",
+      "value": "https://technet.microsoft.com/en-us/security/ff852094.aspx",
+      "purpose": "reference",
+      "confidence": "medium",
+      "source": "cna-roster",
+      "label": "CVE allocation - Microsoft Corporation · scope: Microsoft issues only, excluding end-of-life (EOL) as listed in the Microsoft Lifecycle Policy .",
+      "verified": false,
+      "entity": "Microsoft Corporation (CNA)",
+      "relation": "parent",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "cna",
+      "value": "secure@microsoft.com",
+      "purpose": "reference",
+      "confidence": "medium",
+      "source": "cna-roster",
+      "label": "CVE allocation - Microsoft Corporation · scope: Microsoft issues only, excluding end-of-life (EOL) as listed in the Microsoft Lifecycle Policy .",
+      "verified": false,
+      "entity": "Microsoft Corporation (CNA)",
+      "relation": "parent",
+      "routeClass": "coordinator"
+    }
+  ],
+  "routeSummary": {
+    "recommendedContactIndex": 0,
+    "routeClass": "authorized_agent",
+    "headline": "Authorized reporting route found",
+    "strongLead": false,
+    "firstPartyFound": false,
+    "ownerRouteFound": true,
+    "coordinatorAvailable": true
+  },
+  "details": {
+    "ownerContactFound": true
+  }
+}

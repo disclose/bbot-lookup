@@ -1,0 +1,18 @@
+{
+  "input": "example.com",
+  "assetType": "domain",
+  "status": "failed",
+  "attribution": {
+    "confidence": "low"
+  },
+  "contacts": [],
+  "routeSummary": {
+    "recommendedContactIndex": null,
+    "routeClass": "none",
+    "headline": "No actionable reporting route found",
+    "firstPartyFound": false,
+    "ownerRouteFound": false,
+    "coordinatorAvailable": false
+  },
+  "details": {}
+}

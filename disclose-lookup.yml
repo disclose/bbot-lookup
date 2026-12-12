@@ -1,0 +1,17 @@
+description: Find where to report a security issue for each domain in scope, using lookup.disclose.io. Sends each in-scope registered domain to lookup.disclose.io.
+
+# Load the module from the folder next to this file.
+# If you move this file, give the full path instead (BBOT does not expand ~).
+module_dirs:
+  - disclose_modules
+
+modules:
+  - disclose_lookup
+
+config:
+  modules:
+    disclose_lookup:
+      # optional; raises the rate limit. Leave empty to use the API without a key.
+      api_key: ""
+      # most lookups per minute; 25 fits the limit for use without a key
+      rate_limit: 25

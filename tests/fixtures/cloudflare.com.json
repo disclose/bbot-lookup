@@ -1,0 +1,139 @@
+{
+  "input": "cloudflare.com",
+  "assetType": "domain",
+  "status": "complete",
+  "attribution": {
+    "confidence": "medium",
+    "organization": "Cloudflare"
+  },
+  "contacts": [
+    {
+      "type": "bug_bounty",
+      "value": "https://hackerone.com/cloudflare",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Disclosure Program (via security.txt)",
+      "verified": true,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "deliveryAgent": "HackerOne",
+      "routeClass": "authorized_agent",
+      "authoritative": true
+    },
+    {
+      "type": "cert",
+      "value": "https://www.kb.cert.org/vuls/report/",
+      "confidence": "low",
+      "source": "cert",
+      "label": "CERT/CC (Global Coordinator; may redirect)",
+      "verified": true,
+      "entity": "CERT/CC (Global Coordinator; may redirect)",
+      "relation": "coordinator",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "security_txt",
+      "value": "https://www.cloudflare.com/abuse/",
+      "confidence": "high",
+      "source": "security-txt",
+      "label": "Security Contact (security.txt)",
+      "verified": true,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "first_party",
+      "authoritative": true
+    },
+    {
+      "type": "web_form",
+      "value": "https://domaincontact.registrar.cloudflare.com/cloudflare.com",
+      "confidence": "medium",
+      "source": "rdap",
+      "label": "Registrant Contact Form (RDAP)",
+      "verified": true,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "convention",
+      "value": "security@cloudflare.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: security@ (unverified)",
+      "verified": false,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "cna",
+      "value": "cna@cloudflare.com",
+      "confidence": "medium",
+      "source": "cna-roster",
+      "label": "CVE allocation - Cloudflare, Inc. · scope: All Cloudflare products, projects hosted at https://github.com/cloudflare/ , and any vulnerabilities discovered by Cloudflare that are not in another CNA’s scope.",
+      "verified": false,
+      "entity": "Cloudflare, Inc. (CNA)",
+      "relation": "disclosure_agent",
+      "routeClass": "coordinator"
+    },
+    {
+      "type": "convention",
+      "value": "abuse@cloudflare.com",
+      "confidence": "low",
+      "source": "convention",
+      "label": "Convention: abuse@ (unverified)",
+      "verified": false,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "inferred"
+    },
+    {
+      "type": "dns_contact",
+      "value": "tls-abuse@cloudflare.com",
+      "purpose": "reference",
+      "confidence": "medium",
+      "source": "caa-iodef",
+      "label": "Certificate Issuance Incident Contact (CAA iodef)",
+      "verified": true,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "dns_contact",
+      "value": "dns@cloudflare.com",
+      "purpose": "reference",
+      "confidence": "low",
+      "source": "dns-soa",
+      "label": "DNS Admin (SOA rname)",
+      "verified": true,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "related_party"
+    },
+    {
+      "type": "bug_bounty",
+      "value": "https://www.cloudflare.com/disclosure/",
+      "purpose": "reference",
+      "confidence": "low",
+      "source": "diodb",
+      "label": "Cloudflare (Bounty)",
+      "verified": false,
+      "entity": "cloudflare.com",
+      "relation": "self",
+      "routeClass": "inferred"
+    }
+  ],
+  "routeSummary": {
+    "recommendedContactIndex": 0,
+    "routeClass": "authorized_agent",
+    "headline": "Authorized reporting route found",
+    "strongLead": false,
+    "firstPartyFound": true,
+    "ownerRouteFound": true,
+    "coordinatorAvailable": true
+  },
+  "details": {
+    "ownerContactFound": true
+  }
+}
