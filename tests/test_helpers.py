@@ -151,3 +151,33 @@ def test_unverified_contact_is_never_picked_whatever_its_route_class():
     good = {"value": "security@example.org", "verified": True, "routeClass": "first_party"}
     data = {"status": "partial", "contacts": [lead, missing, truthy, good], "routeSummary": {"recommendedContactIndex": 0}}
     assert [c["value"] for c in mod.pick_contacts(data, 10)] == ["security@example.org"]
+
+
+def test_registered_domain():
+    rd = mod.registered_domain
+    assert rd("vpn.example.co.uk") == "example.co.uk"
+    assert rd("WWW.Example.com.") == "example.com"
+    assert rd("alice.github.io") == "alice.github.io"
+    assert rd("x.alice.github.io") == "alice.github.io"
+    # nothing public to look up: never sent
+    assert rd("vpn.corp.internal") is None
+    assert rd("co.uk") is None
+    assert rd("github.io") is None
+    assert rd("com") is None
+    assert rd("localhost") is None
+    assert rd("10.0.0.1") is None
+    assert rd("2001:db8::1") is None
+    assert rd("") is None
+    assert rd(None) is None
+
+
+def test_clean_text_and_clean_value():
+    esc = chr(27)
+    assert mod.clean_text(f"Evil{esc}[2J\nCorp") == "Evil [2J Corp"
+    assert len(mod.clean_text("A" * 5000)) == 120
+    assert mod.clean_text(None) == ""
+    assert mod.clean_value(" security@example.org ") == "security@example.org"
+    assert mod.clean_value(f"a{esc}b@example.org") is None
+    assert mod.clean_value("two words@example.org") is None
+    assert mod.clean_value("x" * 513) is None
+    assert mod.clean_value(7) is None

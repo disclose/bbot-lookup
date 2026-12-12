@@ -19,8 +19,11 @@ From a real scan of `github.com` (BBOT's text output, wrapped here):
 
 **This module sends every in-scope registered domain in your scan to lookup.disclose.io.** That is how it works, and there is no offline mode. If your target list is confidential, do not load it.
 
-- It sends the registered domain only (`example.com`, not `vpn.example.com`), one request per domain.
-- Each request carries the client name and version (`bbot-lookup/0.1.0`) and a random session ID that is made fresh for each scan. It carries nothing else about you or the scan.
+- It sends the registered domain only (`example.com`, not `vpn.example.com`), one request per domain. A site on shared hosting is its own domain (`alice.github.io`, not `github.io`).
+- It sends only names that are in scope, whatever search distance the scan uses.
+- It never sends IP addresses, internal names (`vpn.corp.internal`) or anything else that is not under a public suffix.
+- Each request carries the client name and version (`bbot-lookup/0.1.0`, also as the User-Agent) and a random session ID that is made fresh for each scan. It adds nothing else about you or the scan. Requests go out the same way as the rest of your scan, so a proxy or extra HTTP headers set in your BBOT config apply to them too.
+- The API's TLS certificate is always checked.
 - It makes no request to the target.
 - It is never on by default. It runs only when you load its folder and name the module, as below. Once its folder is loaded, BBOT treats it like any other passive module, so `-f passive` and `-f safe` will also select it.
 
@@ -57,9 +60,9 @@ For each registered domain where lookup.disclose.io has a verified route:
 
 | Event | When |
 |---|---|
-| `FINDING` (severity INFO) | Always. Names the best route, what kind of route it is, the owner lookup.disclose.io attributed, and up to two other verified routes. |
-| `EMAIL_ADDRESS` | For each reporting address. BBOT only shows it by default if the address is on an in-scope domain. |
-| `URL_UNVERIFIED` | For each reporting page. BBOT leaves this event type out of its output by default; the finding carries the link. |
+| `FINDING` (severity INFO) | Always. Names the best route, what kind of route it is, the owner lookup.disclose.io attributed, and the other verified routes picked (two more by default). |
+| `EMAIL_ADDRESS` | For each reporting address among the routes picked (`max_contacts`, 3 by default, counting addresses and pages together). BBOT only shows it by default if the address is on an in-scope domain. |
+| `URL_UNVERIFIED` | For each reporting page among the routes picked. BBOT leaves this event type out of its output by default; the finding carries the link. |
 
 Events are tagged `disclose-lookup` and `route-<class>`.
 
@@ -75,7 +78,9 @@ What it will not do:
 
 - It never emits a guessed address (such as `security@` by convention) or an unverified lead.
 - It never presents a coordinator, such as CERT/CC, as the owner's contact. Coordinators appear only in the optional "no direct route" finding.
-- It never fails your scan. If the API is slow, down or returns something unexpected, the domain is skipped and the scan carries on.
+- It never fails your scan. If the API is slow, down or returns something unexpected, the domain is skipped and the scan carries on. At the end of the scan it warns you how many domains got no answer.
+
+The module trusts what lookup.disclose.io tells it, as it would any data source. Text from the API is stripped of control characters and cut to a fixed length before it is shown. A reporting page or address on an in-scope host becomes an in-scope event, as it does with BBOT's own `securitytxt` module, so other modules you have turned on may visit it.
 
 Finding a contact is not permission to test. Check the owner's policy first.
 
@@ -105,7 +110,7 @@ BBOT 3.x has no macOS build of its HTTP engine, so the tests run in a Linux cont
 tools/test.sh
 ```
 
-The tests use BBOT's own test base with HTTP and DNS mocked. They make no network requests. The answers in `tests/fixtures/` are real lookup.disclose.io responses, trimmed to the fields the module reads.
+The tests use BBOT's own test base with HTTP and DNS mocked, and each scan-level test asserts that the scan asked the network for nothing but the lookup. The first run downloads BBOT and the test tools into a container volume. The answers in `tests/fixtures/` are real lookup.disclose.io responses, trimmed to the fields the module reads.
 
 ## API
 

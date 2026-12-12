@@ -13,6 +13,8 @@ import time
 import uuid
 import asyncio
 
+import tldextract
+
 from bbot.modules.base import BaseModule
 from bbot.core.helpers.regexes import email_regex
 from bbot.core.config.models import BaseModuleConfig, Field
@@ -33,6 +35,49 @@ ROUTE_WORDING = {
 CONFIDENCE = {"high": "HIGH", "medium": "MEDIUM", "low": "LOW"}
 
 REMINDER = "A reporting route is not permission to test."
+
+MAX_VALUE_LENGTH = 512
+MAX_NAME_LENGTH = 120
+
+# Uses the suffix list bundled with tldextract (no download), and counts shared-hosting
+# suffixes such as github.io, so alice.github.io is its own domain and not "github.io".
+_extract = tldextract.TLDExtract(suffix_list_urls=(), include_psl_private_domains=True, cache_dir=None)
+
+
+def registered_domain(host):
+    """The registered domain for a hostname, or None when there is nothing public to look up.
+
+    None for IP addresses, single labels, a bare public suffix (co.uk) and names
+    whose suffix is not public (vpn.corp.internal): those never leave the machine.
+    """
+    host = str(host or "").strip().strip(".").lower()
+    if not host or "." not in host:
+        return None
+    parsed = _extract(host)
+    if not parsed.suffix or not parsed.domain or parsed.ipv4 or parsed.ipv6:
+        return None
+    return parsed.top_domain_under_public_suffix or None
+
+
+def clean_text(value, limit=MAX_NAME_LENGTH):
+    """Text from the API, made safe to print: no control characters, bounded length."""
+    if not isinstance(value, str):
+        return ""
+    text = "".join(ch if ch.isprintable() else " " for ch in value)
+    text = " ".join(text.split())
+    return text[:limit]
+
+
+def clean_value(value):
+    """A contact value from the API, or None if it is not a plain single token."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if not value or len(value) > MAX_VALUE_LENGTH:
+        return None
+    if any(ch.isspace() or not ch.isprintable() for ch in value):
+        return None
+    return value
 
 
 class RateWindow:
@@ -72,7 +117,7 @@ def is_direct_route(contact):
         return False
     if contact.get("verified") is not True:
         return False
-    if not isinstance(contact.get("value"), str) or not contact["value"].strip():
+    if clean_value(contact.get("value")) is None:
         return False
     return str(contact.get("routeClass") or "") not in NOT_A_DIRECT_ROUTE
 
@@ -107,33 +152,31 @@ def first_coordinator(data):
         return None
     for contact in contacts:
         if isinstance(contact, dict) and contact.get("routeClass") == "coordinator" and contact.get("verified") is True:
-            value = contact.get("value")
-            if isinstance(value, str) and value.strip():
-                return value.strip()
+            value = clean_value(contact.get("value"))
+            if value:
+                return value
     return None
 
 
 def owner_name(data):
     attribution = data.get("attribution")
     if isinstance(attribution, dict):
-        name = attribution.get("organization")
-        if isinstance(name, str) and name.strip():
-            return name.strip()
+        return clean_text(attribution.get("organization")) or None
     return None
 
 
 def route_wording(contact):
-    route_class = str(contact.get("routeClass") or "")
+    route_class = clean_text(str(contact.get("routeClass") or ""), 40)
     wording = ROUTE_WORDING.get(route_class, route_class.replace("_", " "))
-    agent = contact.get("deliveryAgent")
-    if route_class == "authorized_agent" and isinstance(agent, str) and agent.strip():
-        wording = f"{wording}, run by {agent.strip()}"
+    agent = clean_text(contact.get("deliveryAgent"))
+    if route_class == "authorized_agent" and agent:
+        wording = f"{wording}, run by {agent}"
     return wording
 
 
 def describe_route(domain, data, contact, others=()):
     """A short text a person can act on, without claiming more than lookup did."""
-    route_class = str(contact.get("routeClass") or "")
+    route_class = clean_text(str(contact.get("routeClass") or ""), 40)
     wording = route_wording(contact)
     owner = owner_name(data)
     owner_text = f"Owner according to lookup.disclose.io: {owner}." if owner else "lookup.disclose.io did not name an owner."
@@ -143,7 +186,7 @@ def describe_route(domain, data, contact, others=()):
         other_text = f" Other verified routes: {listed}."
     return (
         f"Report security issues for {domain} to {contact['value'].strip()} ({wording}). "
-        f"{owner_text} Route class: {route_class}. Lookup status: {data.get('status')}.{other_text} {REMINDER}"
+        f"{owner_text} Route class: {route_class}. Lookup status: {clean_text(str(data.get('status')), 20)}.{other_text} {REMINDER}"
     )
 
 
@@ -169,8 +212,8 @@ class disclose_lookup(BaseModule):
         report_missing: bool = Field(False, description="Also emit a finding when no direct route is found")
         timeout: int = Field(30, description="Seconds to wait for one lookup")
 
-    # one request per registered domain; subdomains share their parent's answer
-    per_domain_only = True
+    # only names that are in scope are ever sent, whatever the scan's search distance
+    in_scope_only = True
 
     async def setup(self):
         self.endpoint = str(self.config.get("endpoint", "") or "").strip()
@@ -185,10 +228,13 @@ class disclose_lookup(BaseModule):
         self._rate = RateWindow(self.config.get("rate_limit", 25))
         self._sleep = asyncio.sleep
         self._lookups = 0
+        self._unanswered = 0
         self._cap_warned = False
         # one opaque session per scan; says nothing about the scan or its targets
         self._headers = {
             "Accept": "application/json",
+            # say what we are, instead of sending the scan's browser User-Agent
+            "User-Agent": f"bbot-lookup/{__version__}",
             "X-Lookup-Client": f"bbot-lookup/{__version__}",
             "X-Lookup-Session": f"bbot-{uuid.uuid4().hex}",
         }
@@ -197,17 +243,31 @@ class disclose_lookup(BaseModule):
             self._headers["Authorization"] = f"Bearer {api_key}"
         return True
 
+    def _incoming_dedup_hash(self, event):
+        # one request per registered domain; subdomains share their parent's answer
+        return hash(registered_domain(event.host)), "already looked up this registered domain"
+
     async def filter_event(self, event):
         host = str(event.host or "")
         if "_wildcard" in host.split("."):
             return False, "event is wildcard"
-        if self.helpers.is_ip(host) or "." not in host:
-            return False, "not a registered domain"
+        if event.scope_distance != 0:
+            return False, "event is not in scope"
+        if registered_domain(host) is None:
+            return False, "not a public registered domain"
         return True
+
+    async def report(self):
+        # BBOT calls this once when the scan ends
+        if self._unanswered:
+            self.warning(
+                f"{self._unanswered} of {self._lookups} domains got no usable answer from the lookup API, "
+                "so reporting routes are missing for them. Run with -v for details."
+            )
 
     async def handle_event(self, event):
         try:
-            _, domain = self.helpers.split_domain(str(event.host))
+            domain = registered_domain(event.host)
             if not domain:
                 return
             if self._lookups >= self.max_lookups:
@@ -217,7 +277,9 @@ class disclose_lookup(BaseModule):
                 return
             self._lookups += 1
             data = await self.lookup(domain)
-            if data is not None:
+            if data is None:
+                self._unanswered += 1
+            else:
                 await self.emit_answer(domain, data, event)
         except Exception as e:
             # a lookup problem must never fail the scan
@@ -234,6 +296,10 @@ class disclose_lookup(BaseModule):
                 json={"input": domain},
                 headers=dict(self._headers),
                 timeout=self.timeout,
+                # always check the API's certificate: BBOT's default for scan targets is not to
+                ssl_verify=True,
+                # retries are handled here, so Retry-After is respected and every request is counted
+                retries=0,
             )
             if response is None:
                 self.verbose(f"No answer from the lookup API for {domain}")
@@ -278,8 +344,8 @@ class disclose_lookup(BaseModule):
             return
 
         for contact in contacts:
-            value = contact["value"].strip()
-            route_class = str(contact.get("routeClass") or "unknown").replace("_", "-")
+            value = clean_value(contact["value"])
+            route_class = clean_text(str(contact.get("routeClass") or "unknown"), 40).replace("_", "-")
             tags = ["disclose-lookup", f"route-{route_class}"]
             if email_regex.fullmatch(value):
                 if self._emails:

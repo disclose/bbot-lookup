@@ -64,6 +64,17 @@ class LookupTestBase(ModuleTestBase):
 
         module_test.module._sleep = fake_sleep
 
+        # record the keyword arguments of every lookup call the module makes
+        self.request_kwargs = []
+        real_request = module_test.module.helpers.request
+
+        async def recording_request(*args, **kwargs):
+            if args and args[0] == ENDPOINT:
+                self.request_kwargs.append(dict(kwargs))
+            return await real_request(*args, **kwargs)
+
+        module_test.monkeypatch.setattr(module_test.module.helpers, "request", recording_request)
+
     @staticmethod
     def findings(events):
         return [e for e in events if e.type == "FINDING"]
@@ -89,6 +100,13 @@ class TestLookupComplete(LookupTestBase):
         assert request.method == "POST"
         assert body(request) == {"input": "github.com"}
         assert header(request, "X-Lookup-Client") == "bbot-lookup/0.1.0"
+        # identifies itself, not as the scan's browser User-Agent
+        assert header(request, "User-Agent") == "bbot-lookup/0.1.0"
+        # the certificate is always checked and BBOT's own retry is off
+        assert len(self.request_kwargs) == 1
+        assert self.request_kwargs[0]["ssl_verify"] is True
+        assert self.request_kwargs[0]["retries"] == 0
+        assert module_test.module.max_scope_distance == 0
         session = header(request, "X-Lookup-Session")
         assert session and session.startswith("bbot-") and len(session) == 37
         assert header(request, "Authorization") is None
@@ -244,6 +262,7 @@ class TestLookupOptionsOff(LookupTestBase):
 
     def check(self, module_test, events):
         assert not any(e.type == "EMAIL_ADDRESS" for e in events)
+        assert not any(e.type == "URL_UNVERIFIED" and "disclose-lookup" in e.tags for e in events)
         assert len(self.findings(events)) == 1
 
 
@@ -285,6 +304,68 @@ class TestLookupThirdPartyPagesAreOutOfScope(LookupTestBase):
         assert seen.get("https://hackerone.com/cloudflare", 0) >= 1, seen
         # and the scan asked the network for nothing but the lookup
         assert self.other_requests == [], self.other_requests
+
+
+class TestLookupSharedHostingTenantsAreSeparate(LookupTestBase):
+    """alice.github.io and bob.github.io are different sites, not "github.io"."""
+
+    targets = ["alice.github.io", "bob.github.io"]
+    dns = {"alice.github.io": {"A": ["127.0.0.95"]}, "bob.github.io": {"A": ["127.0.0.94"]}}
+
+    def check(self, module_test, events):
+        assert sorted(body(r)["input"] for r in self.lookups) == ["alice.github.io", "bob.github.io"]
+
+
+class TestLookupNeverSendsPrivateNames(LookupTestBase):
+    """Internal names, bare public suffixes and IP addresses are not sent anywhere."""
+
+    targets = ["vpn.corp.internal", "co.uk", "127.0.0.93", "intranet"]
+    dns = {"vpn.corp.internal": {"A": ["127.0.0.92"]}, "co.uk": {"A": ["127.0.0.91"]}}
+
+    def check(self, module_test, events):
+        assert self.lookups == [], [body(r) for r in self.lookups]
+        assert self.findings(events) == []
+
+
+class TestLookupWarnsWhenAnswersAreMissing(LookupTestBase):
+    def respond(self, request, count):
+        return MockResponse(status_code=500, text="broken")
+
+    def check(self, module_test, events):
+        assert len(self.lookups) == 1
+        records = module_test.caplog.get_records("setup")
+        assert any("1 of 1 domains got no usable answer" in r.getMessage() for r in records)
+
+
+class TestLookupHostileAnswer(LookupTestBase):
+    """Whatever the API sends, control characters never reach the output and long text is cut."""
+
+    def respond(self, request, count):
+        esc = chr(27)
+        return MockResponse(
+            status_code=200,
+            json={
+                "status": "complete",
+                "attribution": {"organization": f"Evil{esc}[2J Corp " + "A" * 5000},
+                "routeSummary": {"recommendedContactIndex": 1},
+                "contacts": [
+                    {"value": f"bad{esc}[31m@github.com", "verified": True, "routeClass": "first_party"},
+                    {"value": "security@github.com", "verified": True, "routeClass": f"first_party{esc}[0m", "deliveryAgent": f"x{esc}y"},
+                    {"value": "https://github.com/" + "a" * 5000, "verified": True, "routeClass": "first_party"},
+                    {"value": "two words@github.com", "verified": True, "routeClass": "first_party"},
+                ],
+            },
+        )
+
+    def check(self, module_test, events):
+        findings = self.findings(events)
+        assert len(findings) == 1
+        description = findings[0].data["description"]
+        assert chr(27) not in description
+        assert len(description) < 700
+        assert "security@github.com" in description
+        emitted = [str(e.data) for e in events if "disclose-lookup" in e.tags and e.type != "FINDING"]
+        assert emitted == ["security@github.com"], emitted
 
 
 class TestNotOnByDefault(ModuleTestBase):
