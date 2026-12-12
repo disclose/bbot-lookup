@@ -1,4 +1,26 @@
+<div align="center">
+
+<a href="https://disclose.io"><img src="docs/marquee.png" alt="bbot-lookup · disclose.io" width="820"></a>
+
 # bbot-lookup
+
+### Find **where to report a security issue** for every domain in a [BBOT](https://github.com/blacklanternsecurity/bbot) scan. Powered by [lookup.disclose.io](https://lookup.disclose.io).
+
+<p>
+<a href="LICENSE"><img src="https://img.shields.io/github/license/disclose/bbot-lookup?color=5B3AB6&label=license" alt="license"></a>
+<a href="https://github.com/disclose/bbot-lookup/actions/workflows/build.yml"><img src="https://github.com/disclose/bbot-lookup/actions/workflows/build.yml/badge.svg" alt="CI build"></a>
+<a href="https://lookup.disclose.io"><img src="https://img.shields.io/badge/lookup-lookup.disclose.io-5B3AB6" alt="lookup lookup.disclose.io"></a>
+<a href="https://github.com/blacklanternsecurity/bbot"><img src="https://img.shields.io/badge/for-BBOT-5B3AB6" alt="for BBOT"></a>
+<a href="https://github.com/disclose/bbot-lookup/issues"><img src="https://img.shields.io/badge/PRs-welcome-5B3AB6" alt="PRs welcome"></a>
+</p>
+
+*Part of **[the disclose.io Project](https://disclose.io)**: the open, vendor-neutral infrastructure for vulnerability disclosure. [Browse the ecosystem →](https://github.com/disclose)*
+
+</div>
+
+---
+
+# Disclosure Lookup: a BBOT module
 
 A [BBOT](https://github.com/blacklanternsecurity/bbot) module that tells you where to report a security issue for each domain in your scan. It asks [lookup.disclose.io](https://lookup.disclose.io) once per registered domain and adds the answer to the scan results.
 
@@ -111,6 +133,22 @@ tools/test.sh
 ```
 
 The tests use BBOT's own test base with HTTP and DNS mocked, and each scan-level test asserts that the scan asked the network for nothing but the lookup. The first run downloads BBOT and the test tools into a container volume. The answers in `tests/fixtures/` are real lookup.disclose.io responses, trimmed to the fields the module reads.
+
+CI (`.github/workflows/build.yml`) runs the same script on every push and pull request.
+
+## Other lookup.disclose.io integrations
+
+The same lookup, in other tools:
+
+| Tool | Repo |
+|---|---|
+| Command line and recon pipelines | [`dio-lookup`](https://github.com/disclose/dio-lookup) |
+| Nuclei | [`nuclei-templates`](https://github.com/disclose/nuclei-templates) |
+| Nmap | [`nmap-lookup`](https://github.com/disclose/nmap-lookup) |
+| Burp Suite | [`burp-lookup`](https://github.com/disclose/burp-lookup) |
+| Caido | [`caido-lookup`](https://github.com/disclose/caido-lookup) |
+| ZAP | [`zap-lookup`](https://github.com/disclose/zap-lookup) |
+| Chrome | [`chrome-extension-v2`](https://github.com/disclose/chrome-extension-v2) |
 
 ## API
 
